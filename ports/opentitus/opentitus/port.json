@@ -1,0 +1,42 @@
+{
+  "version": 4,
+  "name": "opentitus.zip",
+  "items": [
+    "OpenTitus.sh",
+    "opentitus"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "OpenTitus",
+    "porter": [
+      "davestephens"
+    ],
+    "desc": "Titus the Fox crosses the Sahara to rescue his girlfriend, throwing crates and even enemies at whatever is in his way. OpenTitus is a modern rewrite of the 1992 platformer's engine. It also plays Lagaf': Les Aventures de Moktar, the French original.",
+    "desc_md": null,
+    "inst": "Buy Titus the Fox on Steam, GOG or Epic Games. Copy the game's files (LEVEL0.SQZ, SPREXP.SQZ, FOX.COM and the rest) into the `opentitus/TITUS` folder. If you have Moktar, copy its files into the `opentitus/MOKTAR` folder.",
+    "inst_md": null,
+    "genres": [
+      "platformer"
+    ],
+    "image": null,
+    "rtr": false,
+    "exp": false,
+    "runtime": [],
+    "store": [
+      {
+        "name": "Steam",
+        "gameurl": "https://store.steampowered.com/app/711230/Titus_the_Fox/"
+      },
+      {
+        "name": "GOG",
+        "gameurl": "https://www.gog.com/en/game/titus_the_fox_to_marrakech_and_back"
+      }
+    ],
+    "availability": "paid",
+    "reqs": [],
+    "arch": [
+      "aarch64"
+    ],
+    "min_glibc": "2.36"
+  }
+}
