@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./OpenCrystalCaves.sh</path>
+    <name>OpenCrystalCaves</name>
+    <desc>Explore the caves of the Altairian system as Mylo Steamwitz, collecting every crystal while dodging hazards and shooting the locals. OpenCrystalCaves is an open source remake of Apogee's 1991 platformer Crystal Caves, with smoother scrolling backgrounds, clearer hazards and a few new jokes.</desc>
+    <releasedate>20261222T000000</releasedate>
+    <developer>OpenCrystalCaves Team</developer>
+    <publisher>OpenCrystalCaves Team</publisher>
+    <genre>Platform</genre>
+    <image>./opencrystalcaves/screenshot.jpg</image>
+  </game>
+</gameList>

@@ -1,0 +1,10 @@
+// Stands in for C++20's <format>, which bookworm's GCC 12 lacks. The game only calls
+// std::format, and fmt's version of it takes the same arguments.
+#pragma once
+
+#include <fmt/format.h>
+
+namespace std
+{
+using fmt::format;
+}

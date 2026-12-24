@@ -1,0 +1,34 @@
+{
+  "version": 4,
+  "name": "opencrystalcaves.zip",
+  "items": [
+    "OpenCrystalCaves.sh",
+    "opencrystalcaves"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "OpenCrystalCaves",
+    "porter": [
+      "davestephens"
+    ],
+    "desc": "Explore the caves of the Altairian system as Mylo Steamwitz, collecting every crystal while dodging hazards and shooting the locals. OpenCrystalCaves is an open source remake of Apogee's 1991 platformer Crystal Caves, with smoother scrolling backgrounds, clearer hazards and a few new jokes.",
+    "desc_md": null,
+    "inst": "Ready to run out of the box with the shareware episode, Troubles with Twibbles. Owners of the full game can copy the files whose names start with CC2 into `opencrystalcaves/` to try episode 2, which is unfinished in OpenCrystalCaves.",
+    "inst_md": null,
+    "genres": [
+      "action",
+      "platformer"
+    ],
+    "image": null,
+    "rtr": true,
+    "exp": false,
+    "runtime": [],
+    "store": [],
+    "availability": "full",
+    "reqs": [],
+    "arch": [
+      "aarch64"
+    ],
+    "min_glibc": "2.34"
+  }
+}
