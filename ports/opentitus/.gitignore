@@ -1,0 +1,8 @@
+/build/
+/dist/
+/opentitus/opentitus/opentitus.aarch64
+/opentitus/opentitus/libs.aarch64/
+/opentitus/opentitus/TITUS/
+/opentitus/opentitus/MOKTAR/
+/opentitus/opentitus/*.json
+/opentitus/opentitus/log.txt
