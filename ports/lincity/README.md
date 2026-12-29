@@ -38,6 +38,9 @@ The patch is the upstream source plus:
   opening screen waits for MapNotify, and `resize_geometry` then draws the month graph before
   it is allocated (segfault in `do_history_linegraph`). The patch stores that size and applies
   it after `screen_setup`.
+- a scaled opening screen. The opening picture is a fixed 640x480, which left it in the
+  window's top-left corner. The patch draws it into lincity's own pixmap and scales that to
+  the window, keeping its 4:3 shape, and lays out the loading screen at the window's size.
 
 ## Test on Starboard
 
