@@ -15,6 +15,57 @@ diff -ruN a/fileutil.c b/fileutil.c
  #endif
  }
 -
+diff -ruN a/geometry.c b/geometry.c
+--- a/geometry.c
++++ b/geometry.c
+@@ -281,14 +281,10 @@
+     scr->market_cb.w = MARKET_CB_W; */
+ }
+ 
+-void 
+-resize_geometry (int new_width, int new_height)
++/* Lay the screen out for a window size, without drawing it. */
++void
++set_geometry (int new_width, int new_height)
+ {
+-    if (display.winW == new_width && display.winH == new_height) {
+-	/* Not a resize event. */
+-	return;
+-    }
+-
+     /* Reset geometry back to default */
+     initialize_geometry (&scr);
+ 
+@@ -357,6 +353,18 @@
+     mouse_set_range (new_width,new_height);
+ #endif
+ 
++}
++
++void 
++resize_geometry (int new_width, int new_height)
++{
++    if (display.winW == new_width && display.winH == new_height) {
++	/* Not a resize event. */
++	return;
++    }
++
++    set_geometry (new_width, new_height);
++
+     /* Complete refresh of the screen required here */
+ #if !defined (SVGALIB)
+     screen_full_refresh ();
+diff -ruN a/geometry.h b/geometry.h
+--- a/geometry.h
++++ b/geometry.h
+@@ -105,6 +105,7 @@
+ 
+ 
+ void initialize_geometry (Screen_Geometry* scr);
++void set_geometry (int new_width, int new_height);
+ void resize_geometry (int new_width, int new_height);
+ int mouse_in_rect (Rect* b, int x, int y);
+ int pixel_to_mappoint(int px, int py, int *mpx, int *mpy);
 diff -ruN a/lcx11.c b/lcx11.c
 --- a/lcx11.c
 +++ b/lcx11.c
@@ -26,17 +77,18 @@ diff -ruN a/lcx11.c b/lcx11.c
  #include "lin-city.h"
  #include "lctypes.h"
  #include "cliglobs.h"
-@@ -26,6 +27,9 @@
+@@ -26,6 +27,10 @@
  #include "mouse.h"
  #include "screen.h"
  
 +static int resize_ready = 0;
 +static int pending_w = 0, pending_h = 0;
++static int opening = 0;
 +
  #ifndef M_PI
  #define M_PI            3.14159265358979323846
  #endif
-@@ -359,6 +363,8 @@
+@@ -359,6 +364,8 @@
  				 DefaultVisual (display.dpy, display.screen),
  				 /*      PseudoColor,  */
  				 vmask, &xswa);
@@ -45,10 +97,69 @@ diff -ruN a/lcx11.c b/lcx11.c
  
      sizehint.x = winX - 100;
      sizehint.y = winY;
-@@ -427,6 +433,14 @@
+@@ -427,6 +434,73 @@
      }
  }
  
++/* The 640x480 opening screen is drawn into the pixmap, then scaled to the
++   window by draw_opening. */
++void
++begin_opening (void)
++{
++    opening = 1;
++}
++
++void
++end_opening (void)
++{
++    opening = 0;
++}
++
++/* Draw rows y1 to y2 - 1 of the opening screen, as large as fits the window
++   and centred. */
++void
++draw_opening (int y1, int y2)
++{
++    int win_w = pending_w > 0 ? pending_w : display.winW;
++    int win_h = pending_h > 0 ? pending_h : display.winH;
++    int w = win_w, h = win_h;
++    int x, y, top, bottom;
++    XImage *im;
++
++    if (win_w * WINHEIGHT > win_h * WINWIDTH)
++	w = win_h * WINWIDTH / WINHEIGHT;
++    else
++	h = win_w * WINHEIGHT / WINWIDTH;
++    top = y1 * h / WINHEIGHT;
++    bottom = (y2 * h + WINHEIGHT - 1) / WINHEIGHT;
++    if (w <= 0 || bottom <= top)
++	return;
++
++    im = XCreateImage (display.dpy, 0,
++		       DefaultDepth (display.dpy, display.screen),
++		       ZPixmap, 0, 0, w, bottom - top, 32, 0);
++    assert (im != 0);
++    im->data = (char *) malloc (im->bytes_per_line * (bottom - top));
++    assert (im->data != 0);
++    for (y = top; y < bottom; y++)
++	for (x = 0; x < w; x++)
++	    XPutPixel (im, x, y - top,
++		       colour_table[pixmap_getpixel (x * WINWIDTH / w,
++						     y * WINHEIGHT / h)
++				    & 0xff]);
++    XPutImage (display.dpy, display.win, display.pixcolour_gc[0], im, 0, 0,
++	       (win_w - w) / 2, (win_h - h) / 2 + top, w, bottom - top);
++    XDestroyImage (im);
++}
++
++/* Lay the screen out for a size that arrived during the opening screen. */
++void
++use_pending_size (void)
++{
++    if (pending_w > 0 && pending_h > 0)
++	set_geometry (pending_w, pending_h);
++}
++
 +void
 +apply_pending_resize (void)
 +{
@@ -60,7 +171,31 @@ diff -ruN a/lcx11.c b/lcx11.c
  void 
  unlock_window_size (void) 
  {
-@@ -898,7 +912,14 @@
+@@ -472,6 +546,11 @@
+ 
+     i = pixmap_index(x,y);
+ 
++    if (opening) {
++	pixmap[i] = (unsigned char) col;
++	return;
++    }
++
+ #ifdef ALLOW_PIX_DOUBLING
+     if (pix_double) {
+ 	if ((int) pixmap[i] != col)
+@@ -887,7 +966,10 @@
+ 		suppress_next_expose = 0;
+ 		break;
+ 	    }
+-	    refresh_screen (gx1,gy1,gx2,gy2);
++	    if (opening)
++		draw_opening (0, WINHEIGHT);
++	    else
++		refresh_screen (gx1,gy1,gx2,gy2);
+ 	}
+ 	break;
+ 
+@@ -898,7 +980,18 @@
  	    while (XCheckTypedEvent(display.dpy, ConfigureNotify, &loop_ev)) {
  		ev = (XConfigureEvent *) &loop_ev;
  	    }
@@ -72,6 +207,10 @@ diff -ruN a/lcx11.c b/lcx11.c
 +	    } else {
 +		pending_w = ev->width;
 +		pending_h = ev->height;
++		if (opening) {
++		    XClearWindow (display.dpy, display.win);
++		    draw_opening (0, WINHEIGHT);
++		}
 +	    }
  	}
  	break;
@@ -79,12 +218,16 @@ diff -ruN a/lcx11.c b/lcx11.c
 diff -ruN a/lcx11.h b/lcx11.h
 --- a/lcx11.h
 +++ b/lcx11.h
-@@ -67,6 +67,8 @@
+@@ -67,6 +67,12 @@
  
  void parse_xargs (int, char **, char **);
  void set_pointer_confinement (void);
 +void unlock_window_size (void);
 +void apply_pending_resize (void);
++void use_pending_size (void);
++void begin_opening (void);
++void end_opening (void);
++void draw_opening (int y1, int y2);
  void do_setcustompalette (XColor *);
  void Create_Window (char *);
  void HandleError (char *, int);
@@ -111,6 +254,20 @@ diff -ruN a/ldsvguts.c b/ldsvguts.c
  
  /* ---------------------------------------------------------------------- *
   * Public functions
+diff -ruN a/lin-city.h b/lin-city.h
+--- a/lin-city.h
++++ b/lin-city.h
+@@ -254,8 +254,8 @@
+ #define BAD (-1)
+ #define RESULTS 0
+ 
+-#define PROGBOXX 170
+-#define PROGBOXY 180
++#define PROGBOXX ((scr.client_w - PROGBOXW) / 2)
++#define PROGBOXY ((scr.client_h - PROGBOXH) / 2)
+ #define PROGBOXW 300
+ #define PROGBOXH 120
+ #define PROGBOX_BG_COLOUR 114
 diff -ruN a/lintypes.c b/lintypes.c
 --- a/lintypes.c
 +++ b/lintypes.c
@@ -136,7 +293,17 @@ diff -ruN a/main.c b/main.c
  #ifdef CS_PROFILE
  int prof_countdown = PROFILE_COUNTDOWN;
  #endif
-@@ -278,6 +274,9 @@
+@@ -240,6 +236,9 @@
+     Fgl_setfontcolors (TEXT_BG_COLOUR, TEXT_FG_COLOUR);
+ 
+     initialize_geometry (&scr);
++#if defined (LC_X11)
++    use_pending_size ();
++#endif
+ 
+ #if defined (SVGALIB)
+     set_vga_mode ();
+@@ -278,6 +277,9 @@
      mouse_initialized = 1;
      //set_selected_module (CST_TRACK_LR);
      screen_setup ();
@@ -146,7 +313,7 @@ diff -ruN a/main.c b/main.c
  
      /* Main loop! */
      client_main_loop ();
-@@ -860,4 +859,3 @@
+@@ -860,4 +862,3 @@
      sprintf (s, "%s%c%s", lc_save_dir, PATH_SLASH, RESULTS_FILENAME);
      ok_dial_box (s, RESULTS, 0L);
  }
@@ -253,3 +420,39 @@ diff -ruN a/screen.h b/screen.h
  
  #endif	/* __screen_h__ */
 -
+diff -ruN a/splash.c b/splash.c
+--- a/splash.c
++++ b/splash.c
+@@ -98,6 +98,7 @@
+   pal[SI_YELLOW].blue = 0;
+   pal[SI_YELLOW].flags = DoRed | DoGreen | DoBlue;
+   open_setcustompalette (pal);
++  begin_opening ();
+   suppress_next_expose = 1;
+   do
+     {
+@@ -143,7 +144,14 @@
+ #if defined (WIN32)
+   RefreshScreen ();
+ #endif
++#ifdef LC_X11
++  XClearWindow (display.dpy, display.win);
++  draw_opening (0, 480);
++#endif
+   start_image_text ();
++#ifdef LC_X11
++  end_opening ();
++#endif
+ }
+ 
+ void
+@@ -256,6 +264,9 @@
+       Fgl_write (120 - l3c, 90, line3);
+ #endif
+       l3c += 2;
++#if defined (LC_X11)
++      draw_opening (30, 107);
++#endif
+ #if defined (WIN32)		/* Scroll a little faster for WIN32 */
+       if (pix_double)
+ 	{
