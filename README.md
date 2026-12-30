@@ -8,6 +8,7 @@ install, update and show in the library like PortMaster's own.
 |---|---|---|
 | [`lincity`](ports/lincity) | LinCity 1.12.1, the original X11 city simulation | Westonpack runtime (downloaded from PortMaster) |
 | [`lincity-ng`](ports/lincity-ng) | LinCity-NG 2.14.2 | Native SDL2, no runtime |
+| [`opentitus`](ports/opentitus) | OpenTitus 0.9.2, for Titus the Fox and Moktar (needs the original game's files) | Bundled SDL3 on SDL2, no runtime |
 
 ## Add the catalogue to Starboard
 

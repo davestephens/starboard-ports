@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./OpenTitus.sh</path>
+    <name>OpenTitus</name>
+    <desc>Titus the Fox crosses the Sahara to rescue his girlfriend, throwing crates and even enemies at whatever is in his way. OpenTitus is a modern rewrite of the 1992 platformer's engine. It also plays Lagaf': Les Aventures de Moktar, the French original.</desc>
+    <releasedate>19920101T000000</releasedate>
+    <developer>Titus Interactive</developer>
+    <publisher>Titus Interactive</publisher>
+    <genre>Platform</genre>
+    <image>./opentitus/screenshot.jpg</image>
+  </game>
+</gameList>
