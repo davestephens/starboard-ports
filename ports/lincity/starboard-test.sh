@@ -13,5 +13,5 @@ dest=/storage/emulated/0/Starboard/ports.local/lincity
 "${adb[@]}" shell "rm -rf $dest/lincity $dest/LinCity.sh; mkdir -p $dest"
 "${adb[@]}" push "$here/lincity/LinCity.sh" "$here/lincity/lincity" "$dest/" > /dev/null
 "${adb[@]}" shell "echo lincity > $dest/.starboard_installed"
-"${adb[@]}" shell "am force-stop org.force9.starboard; am start -n org.force9.starboard/.ui.game.GameActivity --es source_id local --es zip_name lincity --es launcher LinCity.sh" > /dev/null
-echo "Launched. Log: ${adb[*]} shell run-as org.force9.starboard cat files/ipc/game.log"
+"${adb[@]}" shell "am force-stop org.force9.starboard.debug; am start -n org.force9.starboard.debug/org.force9.starboard.ui.game.GameActivity --es source_id local --es zip_name lincity --es launcher LinCity.sh" > /dev/null
+echo "Launched. Log: ${adb[*]} shell run-as org.force9.starboard.debug cat files/ipc/game.log"
